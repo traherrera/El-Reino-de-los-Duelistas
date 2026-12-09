@@ -7,16 +7,18 @@ public class Proveedor {
     private String correo;
     private String telefono;
 
-   public Proveedor(int id, String rut, String nombreCompleto, String correo, String telefono) {
-       setRut(rut);
-       setNombreCompleto(nombreCompleto);
-       setCorreo(correo);
-       setTelefono(telefono);
-   }
-   public Proveedor(int id, String rut, String nombreCompleto, String correo, String telefono) {
-       this(rut,nombreCompleto,correo,telefono);
-       setId(id);
-   }
+    public Proveedor(String rut, String nombreCompleto, String correo, String telefono) {
+        setRut(rut);
+        setNombreCompleto(nombreCompleto);
+        setCorreo(correo);
+        setTelefono(telefono);
+    }
+
+    public Proveedor(int id, String rut, String nombreCompleto, String correo, String telefono) {
+        this(rut, nombreCompleto, correo, telefono);
+        setId(id);
+    }
+
 
     public int getId() {
         return id;
@@ -38,6 +40,7 @@ public class Proveedor {
         this.rut = rut.trim();
     }
     public String getNombreCompleto() {
+
         return nombreCompleto;
     }
 

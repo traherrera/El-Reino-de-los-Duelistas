@@ -20,11 +20,13 @@ public class ConexionBD {
     public static void cerrarConexion(Connection conn) {
         if (conn != null) {
             try {
-                conn.close();
+                if (!conn.isClosed()) {
+                    conn.close();
+                }
             } catch (SQLException e) {
                 e.printStackTrace();
-                }
             }
         }
     }
+}
 

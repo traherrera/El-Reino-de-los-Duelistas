@@ -1,73 +1,55 @@
 package com.example.el_reino_de_los_duelistas.model;
-import java.util.Arrays;
-import java.util.Collections;
+
 import java.util.List;
 
+public class CartaIndividual extends CartaColeccionable {
+    public static final String TIPO = "Carta Individual";
+    public static final List<String> CONDICIONES_VALIDAS = List.of("Nueva", "Casi nueva", "Usada", "Dañada");
+    public static final List<String> ACABADOS_VALIDOS = List.of("Normal", "Especial", "Full Art");
 
-public class CartaIndividual extends CartaColeccionable{
-static final String TIPO = "Carta Individual";
-public static final List<String> CONDICIONES_VALIDAS =
-        Collections.unmodifiableList(Arrays.asList("Nueva", "Casi nueva", "Usada", "Dañada"));
-public static final List<String> ACABADOS_VALIDOS =
-        Collections.unmodifiableList(Arrays.asList("Normal", "Especial", "Full Art"));
+    private String condicionFisica;
+    private String acabado;
 
-private static final double RECARGO_ESPECIAL = 3000.0;
-private static final double RECARGO_FULL_ART = 7000.0;
-private static final double DESCUENTO_DESGASTE = 0.30;
-
-private String condicionFisica;
-private String acabado;
-
-public CartaIndividual(String codigoSku, String nombre, String franquicia, String idioma,
-                       double precioBase, String estado, Proveedor proveedor,
-                       String condicionFisica, String acabado) {
-    super(codigoSku, nombre, franquicia, idioma, precioBase, estado, proveedor);
-    setCondicionFisica(condicionFisica);
-    setAcabado(acabado);
-}
-
-public String getCondicionFisica() {
-    return condicionFisica;
-}
-
-public void setCondicionFisica(String condicionFisica) {
-    if (condicionFisica == null || !CONDICIONES_VALIDAS.contains(condicionFisica.trim())) {
-        throw new IllegalArgumentException("La condición física debe ser Nueva, Casi nueva, Usada o Dañada.");
-    }
-    this.condicionFisica = condicionFisica.trim();
-}
-
-public String getAcabado() {
-    return acabado;
-}
-
-public void setAcabado(String acabado) {
-    if (acabado == null || !ACABADOS_VALIDOS.contains(acabado.trim())) {
-        throw new IllegalArgumentException("El acabado debe ser Normal, Especial o Full Art.");
-    }
-    this.acabado = acabado.trim();
-}
-
-@Override
-public String getTipo() {
-    return TIPO;
-}
-
-@Override
-public double calcularPrecioFinal() {
-    double base = getPrecioBase();
-    double precio = base;
-
-    if ("Especial".equals(acabado)) {
-        precio += RECARGO_ESPECIAL;
-    } else if ("Full Art".equals(acabado)) {
-        precio += RECARGO_FULL_ART;
+    public CartaIndividual(String codigoSku, String nombre, String franquicia, String idioma,
+                           double precioBase, String estado, Proveedor proveedor,
+                           String condicionFisica, String acabado) {
+        super(codigoSku, nombre, franquicia, idioma, precioBase, estado, proveedor);
+        setCondicionFisica(condicionFisica);
+        setAcabado(acabado);
     }
 
-    if ("Usada".equals(condicionFisica) || "Dañada".equals(condicionFisica)) {
-        precio -= base * DESCUENTO_DESGASTE;
+    @Override
+    public String getTipo() { return TIPO; }
+
+    @Override
+    public double calcularPrecioFinal() {
+        double fCond = switch (condicionFisica) {
+            case "Nueva" -> 1.0;
+            case "Casi nueva" -> 0.85;
+            case "Usada" -> 0.65;
+            default -> 0.35;
+        };
+        double fAcab = switch (acabado) {
+            case "Full Art" -> 1.25;
+            case "Especial" -> 1.15;
+            default -> 1.0;
+        };
+        return aplicarDescuentoSobre(getPrecioBase() * fCond * fAcab);
     }
 
-    return aplicarFactorPromocional(Math.max(precio, 0));
-}
+    public String getCondicionFisica() { return condicionFisica; }
+    public void setCondicionFisica(String condicionFisica) {
+        if (!CONDICIONES_VALIDAS.contains(condicionFisica)) {
+            throw new IllegalArgumentException("Condición física inválida.");
+        }
+        this.condicionFisica = condicionFisica;
+    }
+
+    public String getAcabado() { return acabado; }
+    public void setAcabado(String acabado) {
+        if (!ACABADOS_VALIDOS.contains(acabado)) {
+            throw new IllegalArgumentException("Acabado inválido.");
+        }
+        this.acabado = acabado;
+    }
 }
