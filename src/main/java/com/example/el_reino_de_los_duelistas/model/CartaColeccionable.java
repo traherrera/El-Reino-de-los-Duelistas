@@ -1,11 +1,6 @@
 package com.example.el_reino_de_los_duelistas.model;
 
-import java.util.List;
-
 public abstract class CartaColeccionable implements Promocionable {
-    public static final List<String> FRANQUICIAS_VALIDAS = List.of("Magic", "Pokémon", "Yu-Gi-Oh!");
-    public static final List<String> IDIOMAS_VALIDOS = List.of("Español", "Inglés", "Japonés");
-    public static final List<String> ESTADOS_VALIDOS = List.of("En revisión", "Disponible", "Reservada", "Vendida");
 
     private int id;
     private String codigoSku;
@@ -17,8 +12,15 @@ public abstract class CartaColeccionable implements Promocionable {
     private double porcentajeDescuento;
     private Proveedor proveedor;
 
-    protected CartaColeccionable(String codigoSku, String nombre, String franquicia, String idioma,
-                                 double precioBase, String estado, Proveedor proveedor) {
+    protected CartaColeccionable(
+            String codigoSku,
+            String nombre,
+            String franquicia,
+            String idioma,
+            double precioBase,
+            String estado,
+            Proveedor proveedor
+    ) {
         setCodigoSku(codigoSku);
         setNombre(nombre);
         setFranquicia(franquicia);
@@ -26,6 +28,7 @@ public abstract class CartaColeccionable implements Promocionable {
         setPrecioBase(precioBase);
         setEstado(estado);
         setProveedor(proveedor);
+        this.porcentajeDescuento = 0.0;
     }
 
     public abstract String getTipo();
@@ -35,7 +38,7 @@ public abstract class CartaColeccionable implements Promocionable {
     @Override
     public void aplicarDescuentoPromocional(double porcentajeDescuento) {
         if (porcentajeDescuento < 0 || porcentajeDescuento > 90) {
-            throw new IllegalArgumentException("El descuento debe estar entre 0 y 90.");
+            throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 90.");
         }
         this.porcentajeDescuento = porcentajeDescuento;
     }
@@ -49,68 +52,103 @@ public abstract class CartaColeccionable implements Promocionable {
         return monto * (1.0 - (porcentajeDescuento / 100.0));
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getCodigoSku() { return codigoSku; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        if (id < 0) {
+            throw new IllegalArgumentException("El ID de la carta no puede ser negativo.");
+        }
+        this.id = id;
+    }
+
+    public String getCodigoSku() {
+        return codigoSku;
+    }
 
     public void setCodigoSku(String codigoSku) {
         if (codigoSku == null || !codigoSku.trim().matches("[A-Z]{3}-\\d{4}")) {
-            throw new IllegalArgumentException("SKU inválido (formato AAA-0000).");
+            throw new IllegalArgumentException("El código SKU debe tener el formato AAA-0000 (ej: YGO-0001).");
         }
         this.codigoSku = codigoSku.trim();
     }
 
-    public String getNombre() { return nombre; }
+    public String getNombre() {
+        return nombre;
+    }
 
     public void setNombre(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
-            throw new IllegalArgumentException("El nombre es obligatorio.");
+            throw new IllegalArgumentException("El nombre de la carta o producto no puede estar vacío.");
         }
         this.nombre = nombre.trim();
     }
 
-    public String getFranquicia() { return franquicia; }
+    public String getFranquicia() {
+        return franquicia;
+    }
 
     public void setFranquicia(String franquicia) {
-        if (!FRANQUICIAS_VALIDAS.contains(franquicia)) {
+        if (franquicia == null || (!"Magic".equals(franquicia)
+                && !"Pokémon".equals(franquicia)
+                && !"Yu-Gi-Oh!".equals(franquicia))) {
             throw new IllegalArgumentException("Franquicia inválida.");
         }
         this.franquicia = franquicia;
     }
 
-    public String getIdioma() { return idioma; }
+    public String getIdioma() {
+        return idioma;
+    }
 
     public void setIdioma(String idioma) {
-        if (!IDIOMAS_VALIDOS.contains(idioma)) {
+        if (idioma == null || (!"Español".equals(idioma)
+                && !"Inglés".equals(idioma)
+                && !"Japonés".equals(idioma))) {
             throw new IllegalArgumentException("Idioma inválido.");
         }
         this.idioma = idioma;
     }
 
-    public double getPrecioBase() { return precioBase; }
+    public double getPrecioBase() {
+        return precioBase;
+    }
 
     public void setPrecioBase(double precioBase) {
         if (precioBase <= 0) {
-            throw new IllegalArgumentException("El precio base debe ser mayor a 0.");
+            throw new IllegalArgumentException("El precio base debe ser mayor que cero.");
         }
         this.precioBase = precioBase;
     }
 
-    public String getEstado() { return estado; }
+    public String getEstado() {
+        return estado;
+    }
 
     public void setEstado(String estado) {
-        if (!ESTADOS_VALIDOS.contains(estado)) {
+        if (estado == null || (!"En revisión".equals(estado)
+                && !"Disponible".equals(estado)
+                && !"Reservada".equals(estado)
+                && !"Vendida".equals(estado))) {
             throw new IllegalArgumentException("Estado inválido.");
         }
         this.estado = estado;
     }
 
-    public Proveedor getProveedor() { return proveedor; }
+    public Proveedor getProveedor() {
+        return proveedor;
+    }
 
     public void setProveedor(Proveedor proveedor) {
         if (proveedor == null) {
-            throw new IllegalArgumentException("El proveedor es obligatorio.");
+            throw new IllegalArgumentException("Debes asociar un proveedor válido.");
         }
         this.proveedor = proveedor;
+    }
+
+    @Override
+    public String toString() {
+        return "[" + codigoSku + "] " + nombre + " (" + getTipo() + ")";
     }
 }

@@ -54,16 +54,23 @@ public class RegistroController {
                 CartaIndividual.TIPO, ProductoSellado.TIPO, CartaGradeada.TIPO));
         cbTipo.valueProperty().addListener((obs, oldV, newV) -> actualizarCamposPorTipo());
 
-        cbFranquicia.setItems(FXCollections.observableArrayList(CartaColeccionable.FRANQUICIAS_VALIDAS));
-        cbIdioma.setItems(FXCollections.observableArrayList(CartaColeccionable.IDIOMAS_VALIDOS));
-        cbEstado.setItems(FXCollections.observableArrayList(CartaColeccionable.ESTADOS_VALIDOS));
+        cbFranquicia.setItems(FXCollections.observableArrayList(
+                "Magic", "Pokémon", "Yu-Gi-Oh!"));
+        cbIdioma.setItems(FXCollections.observableArrayList(
+                "Español", "Inglés", "Japonés"));
+        cbEstado.setItems(FXCollections.observableArrayList(
+                "En revisión", "Disponible", "Reservada", "Vendida"));
 
-        cbCondicion.setItems(FXCollections.observableArrayList(CartaIndividual.CONDICIONES_VALIDAS));
-        cbAcabado.setItems(FXCollections.observableArrayList(CartaIndividual.ACABADOS_VALIDOS));
-        cbFormato.setItems(FXCollections.observableArrayList(ProductoSellado.FORMATOS_VALIDOS));
-        cbCertificadora.setItems(FXCollections.observableArrayList(CartaGradeada.CERTIFICADORAS_VALIDAS));
+        cbCondicion.setItems(FXCollections.observableArrayList(
+                "Nueva", "Casi nueva", "Usada", "Dañada"));
+        cbAcabado.setItems(FXCollections.observableArrayList(
+                "Normal", "Especial", "Full Art"));
+        cbFormato.setItems(FXCollections.observableArrayList(
+                "Sobre individual", "Mazo preconstruido", "Caja de sobres"));
+        cbCertificadora.setItems(FXCollections.observableArrayList(
+                "PSA", "Beckett", "CGC"));
 
-        cbEstado.setValue(CartaColeccionable.ESTADOS_VALIDOS.get(0));
+        cbEstado.setValue("En revisión");
         txtDescuento.setText("0");
         actualizarCamposPorTipo();
     }
