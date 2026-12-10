@@ -41,11 +41,13 @@ public class CartaColeccionableDAOImpl implements CartaColeccionableDAO {
                             rs.getString("codigo_sku"), rs.getString("nombre"), rs.getString("franquicia"),
                             rs.getString("idioma"), rs.getDouble("precio_base"), rs.getString("estado"), prov,
                             rs.getString("formato"), rs.getInt("cantidad_cartas"));
-                } else {
+                } else if (tipo == 3) {
                     item = new CartaGradeada(
                             rs.getString("codigo_sku"), rs.getString("nombre"), rs.getString("franquicia"),
                             rs.getString("idioma"), rs.getDouble("precio_base"), rs.getString("estado"), prov,
                             rs.getString("empresa_certificadora"), rs.getInt("calificacion"));
+                } else {
+                    throw new PersistenciaException("Tipo de ítem desconocido en base de datos: " + tipo);
                 }
                 item.setId(rs.getInt("id"));
                 item.aplicarDescuentoPromocional(rs.getDouble("porcentaje_descuento"));
@@ -90,7 +92,10 @@ public class CartaColeccionableDAOImpl implements CartaColeccionableDAO {
             ps.setString(2, proveedor.getNombreCompleto());
             ps.setString(3, proveedor.getCorreo());
             ps.setString(4, proveedor.getTelefono());
-            ps.executeUpdate();
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new PersistenciaException("No se insertó ningún proveedor.");
+            }
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) proveedor.setId(keys.getInt(1));
             }
@@ -110,7 +115,10 @@ public class CartaColeccionableDAOImpl implements CartaColeccionableDAO {
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             setParametros(ps, carta);
-            ps.executeUpdate();
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new PersistenciaException("No se insertó ningún ítem.");
+            }
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) carta.setId(keys.getInt(1));
             }
@@ -132,7 +140,10 @@ public class CartaColeccionableDAOImpl implements CartaColeccionableDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             setParametros(ps, carta);
             ps.setInt(16, carta.getId());
-            ps.executeUpdate();
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new PersistenciaException("No se encontró el ítem para actualizar.");
+            }
         } catch (SQLException e) {
             throw new PersistenciaException("Error al actualizar ítem.", e);
         }
@@ -147,7 +158,10 @@ public class CartaColeccionableDAOImpl implements CartaColeccionableDAO {
         try (Connection conn = ConexionBD.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
-            ps.executeUpdate();
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                throw new PersistenciaException("No se encontró el ítem para eliminar.");
+            }
         } catch (SQLException e) {
             throw new PersistenciaException("Error al eliminar ítem.", e);
         }

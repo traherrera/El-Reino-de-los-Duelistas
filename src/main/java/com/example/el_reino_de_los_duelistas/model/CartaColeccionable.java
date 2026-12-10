@@ -43,6 +43,13 @@ public abstract class CartaColeccionable implements Promocionable {
         this.porcentajeDescuento = porcentajeDescuento;
     }
 
+    public void aplicarDescuentoPromocional(double porcentajeAdicional, boolean acumular) {
+        double nuevoValor = acumular
+                ? this.porcentajeDescuento + porcentajeAdicional
+                : porcentajeAdicional;
+        aplicarDescuentoPromocional(nuevoValor);
+    }
+
     @Override
     public double getPorcentajeDescuento() {
         return porcentajeDescuento;

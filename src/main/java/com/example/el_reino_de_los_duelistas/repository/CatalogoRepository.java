@@ -24,8 +24,10 @@ public class CatalogoRepository {
         String f = criterio.trim().toLowerCase(Locale.ROOT);
         List<CartaColeccionable> res = new ArrayList<>();
         for (CartaColeccionable c : todos) {
-            String sku = c.getCodigoSku().toLowerCase(Locale.ROOT);
-            String prov = c.getProveedor().getNombreCompleto().toLowerCase(Locale.ROOT);
+            String sku = c.getCodigoSku() != null ? c.getCodigoSku().toLowerCase(Locale.ROOT) : "";
+            String prov = (c.getProveedor() != null && c.getProveedor().getNombreCompleto() != null)
+                    ? c.getProveedor().getNombreCompleto().toLowerCase(Locale.ROOT)
+                    : "";
             if (sku.contains(f) || prov.contains(f)) {
                 res.add(c);
             }
