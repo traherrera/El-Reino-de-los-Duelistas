@@ -203,3 +203,5 @@ public class MainController {
         }
     }
 }
+// https://github.com/traherrera/El-Reino-de-los-Duelistas GitHub aplicacion final
+//https://github.com/traherrera/El-Reino-de-los-Duelistas-2 GitHub de reemplazo
